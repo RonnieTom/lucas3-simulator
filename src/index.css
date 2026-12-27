@@ -127,39 +127,37 @@ body,
   color: #fff;
 }
 
-/* Photorealistic Faceplate */
+/* Official Stryker LUCAS 3 v3.1 Transparent Faceplate (1052 x 596) */
 .faceplate-stage {
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 4px;
+  padding: 12px 6px;
 }
 
 .faceplate-box {
   position: relative;
   width: min(100%, 660px);
   max-height: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+  aspect-ratio: 526 / 298;
   user-select: none;
+  filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.65));
 }
 
 .faceplate-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 
-/* Live Calibrated Hardware LEDs */
+/* Live Calibrated Circular Hardware LEDs */
 .led-dot {
   position: absolute;
-  width: 2.05%;
-  height: 2.75%;
+  width: 2.75%;
+  height: 4.85%;
   border-radius: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -169,17 +167,29 @@ body,
 
 .led-dot.green.lit {
   opacity: 1;
-  background: radial-gradient(circle at 38% 35%, #d9ffe5 0%, #22ff66 48%, #059669 100%);
-  box-shadow: 0 0 8px 3px rgba(34, 255, 102, 0.85), 0 0 16px 5px rgba(16, 185, 129, 0.5);
+  background: radial-gradient(circle at 38% 35%, #ecfccb 0%, #84cc16 42%, #4d7c0f 100%);
+  box-shadow: 0 0 10px 3px rgba(132, 204, 22, 0.9), 0 0 20px 6px rgba(101, 163, 13, 0.45);
 }
 
-.led-dot.blue.lit {
+.led-dot.green.vent-flash {
   opacity: 1;
-  background: radial-gradient(circle at 38% 35%, #e0f2fe 0%, #38bdf8 52%, #0284c7 100%);
-  box-shadow: 0 0 8px 3px rgba(56, 189, 248, 0.9), 0 0 14px 4px rgba(2, 132, 199, 0.55);
+  background: radial-gradient(circle at 40% 35%, #ffffff 0%, #bef264 40%, #22c55e 100%);
+  box-shadow: 0 0 14px 5px rgba(190, 242, 100, 1), 0 0 26px 8px rgba(34, 197, 94, 0.7);
 }
 
-.led-dot.blink {
+.bt-glow {
+  position: absolute;
+  width: 4.5%;
+  height: 7.8%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.bt-glow.lit {
+  opacity: 1;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.85) 0%, rgba(14, 165, 233, 0.3) 55%, transparent 80%);
   animation: btBlink 0.55s ease-in-out infinite;
 }
 
@@ -190,8 +200,8 @@ body,
 
 .warn-led {
   position: absolute;
-  width: 3.6%;
-  height: 4.4%;
+  width: 7.5%;
+  height: 12.5%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   pointer-events: none;
@@ -216,37 +226,25 @@ body,
   50% { opacity: 0.22; }
 }
 
-/* 3 Battery Bars cleanly nested inside battery outline [71.35..80.56, 31.83..37.85] */
-.battery-bars-overlay {
+/* 3 Individual Battery Gauge Bars cleanly aligned to official icon */
+.batt-seg-abs {
   position: absolute;
-  left: 72.18%;
-  top: 32.85%;
-  width: 7.25%;
-  height: 4.0%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7.5%;
-  pointer-events: none;
-}
-
-.batt-seg {
-  width: 100%;
-  height: 100%;
   border-radius: 2px;
+  pointer-events: none;
   opacity: 0;
   transition: opacity 0.14s ease;
 }
 
-.batt-seg.lit-green {
+.batt-seg-abs.lit-green {
   opacity: 1;
-  background: linear-gradient(180deg, #86efac 0%, #22c55e 60%, #15803d 100%);
-  box-shadow: 0 0 7px rgba(34, 197, 94, 0.85);
+  background: linear-gradient(180deg, #bef264 0%, #84cc16 65%, #4d7c0f 100%);
+  box-shadow: 0 0 8px rgba(132, 204, 22, 0.85);
 }
 
-.batt-seg.low-amber {
+.batt-seg-abs.low-amber {
   opacity: 1;
   background: linear-gradient(180deg, #fde68a 0%, #f59e0b 60%, #b45309 100%);
-  box-shadow: 0 0 8px rgba(245, 158, 11, 0.95);
+  box-shadow: 0 0 9px rgba(245, 158, 11, 0.95);
   animation: warnFlash 0.7s ease-in-out infinite;
 }
 

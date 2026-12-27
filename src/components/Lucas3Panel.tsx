@@ -128,7 +128,7 @@ export const Lucas3Panel: React.FC<Lucas3PanelProps> = ({
         </div>
       </div>
 
-      {/* Photorealistic Stryker LUCAS 3 v3.1 Top Control Faceplate + Exact Calibrated LEDs & Hitboxes */}
+      {/* Official Stryker LUCAS 3 v3.1 Control Faceplate + Sub-Pixel Calibrated LEDs & Hitboxes */}
       <div className="faceplate-stage">
         <div className="faceplate-box">
           <img
@@ -138,42 +138,62 @@ export const Lucas3Panel: React.FC<Lucas3PanelProps> = ({
             draggable={false}
           />
 
-          {/* Dynamic Hardware LEDs (sub-pixel calibrated to faceplate lenses) */}
-          <div className={`led-dot green ${ledAdjust ? 'lit' : ''}`} style={{ left: '33.15%', top: '64.62%' }} />
-          <div className={`led-dot green ${ledPause ? 'lit' : ''}`} style={{ left: '55.63%', top: '65.02%' }} />
-          <div className={`led-dot green ${ledAct302 ? 'lit' : ''}`} style={{ left: '78.51%', top: '58.04%' }} />
+          {/* 4 Main Circular Mode LEDs (exact pixel coordinates from official_lucas3_panel) */}
           <div
-            className={`led-dot green vent ${ledVent ? 'lit' : ''}`}
-            style={{ left: '72.22%', top: '64.80%' }}
+            className={`led-dot green ${ledAdjust ? 'lit' : ''}`}
+            style={{ left: '26.32%', top: '54.76%' }}
           />
-          <div className={`led-dot green ${ledActCont ? 'lit' : ''}`} style={{ left: '78.69%', top: '71.99%' }} />
-          <div className={`led-dot blue ${ledBt ? 'lit blink' : ''}`} style={{ left: '62.08%', top: '34.81%' }} />
+          <div
+            className={`led-dot green ${ledPause ? 'lit' : ''}`}
+            style={{ left: '51.52%', top: '55.18%' }}
+          />
+          <div
+            className={`led-dot green ${ledActCont ? (ledVent ? 'lit vent-flash' : 'lit') : ''}`}
+            style={{ left: '83.34%', top: '41.84%' }}
+          />
+          <div
+            className={`led-dot green ${ledAct302 ? (ledVent ? 'lit vent-flash' : 'lit') : ''}`}
+            style={{ left: '83.37%', top: '68.04%' }}
+          />
+
+          {/* Bluetooth & Wi-Fi Transmit Status Glow */}
+          <div
+            className={`bt-glow ${ledBt ? 'lit' : ''}`}
+            style={{ left: '90.24%', top: '16.69%' }}
+          />
+          <div
+            className={`bt-glow ${ledBt ? 'lit' : ''}`}
+            style={{ left: '90.21%', top: '25.37%' }}
+          />
 
           {/* Warning Triangle Amber/Red Glow */}
           <div
             className={`warn-led ${ledWarn ? (flatBattery ? 'red' : 'amber') : ''}`}
-            style={{ left: '46.22%', top: '35.40%' }}
+            style={{ left: '67.75%', top: '22.90%' }}
           />
 
-          {/* 3-Segment Live Battery Gauge LEDs inside battery icon outline */}
-          <div className="battery-bars-overlay" aria-hidden="true">
-            {[0, 1, 2].map((idx) => {
-              const isLit = powered && idx < barsLit;
-              const isLowBar = powered && lowBattery && idx === 0;
-              return (
-                <span
-                  key={idx}
-                  className={`batt-seg ${isLowBar ? 'low-amber' : isLit ? 'lit-green' : ''}`}
-                />
-              );
-            })}
-          </div>
+          {/* 3 Individual Live Battery Gauge Bars (exact calibrated pixel rectangles) */}
+          {[
+            { left: '33.27%', idx: 0 },
+            { left: '36.60%', idx: 1 },
+            { left: '39.92%', idx: 2 },
+          ].map(({ left, idx }) => {
+            const isLit = powered && idx < barsLit;
+            const isLowBar = powered && lowBattery && idx === 0;
+            return (
+              <span
+                key={idx}
+                className={`batt-seg-abs ${isLowBar ? 'low-amber' : isLit ? 'lit-green' : ''}`}
+                style={{ left, top: '17.95%', width: '2.66%', height: '7.55%' }}
+              />
+            );
+          })}
 
-          {/* Invisible Physical Tactile Button Hitboxes (Zero ugly hover outline!) */}
+          {/* Invisible Physical Tactile Button Hitboxes (Zero hover outline / zero flash) */}
           <button
             type="button"
             className="hw-btn round"
-            style={{ left: '18.9%', top: '29.6%', width: '8.0%', height: '10.6%' }}
+            style={{ left: '8.2%', top: '10.7%', width: '11.8%', height: '21.2%' }}
             onClick={onPowerPress}
             aria-label="ON / OFF"
             title={lang === 'zh' ? '电源开 / 关 (ON/OFF)' : 'Power ON / OFF'}
@@ -181,7 +201,7 @@ export const Lucas3Panel: React.FC<Lucas3PanelProps> = ({
           <button
             type="button"
             className="hw-btn round"
-            style={{ left: '35.8%', top: '29.6%', width: '8.0%', height: '10.6%' }}
+            style={{ left: '55.0%', top: '13.0%', width: '9.4%', height: '16.8%' }}
             onClick={onMuteAlarmPress}
             aria-label="MUTE"
             title={lang === 'zh' ? '静音报警 60 秒 (MUTE)' : 'Mute alarm 60s'}
@@ -189,42 +209,42 @@ export const Lucas3Panel: React.FC<Lucas3PanelProps> = ({
           <button
             type="button"
             className="hw-btn round"
-            style={{ left: '53.5%', top: '29.6%', width: '8.0%', height: '10.6%' }}
+            style={{ left: '77.8%', top: '13.0%', width: '9.4%', height: '16.8%' }}
             onClick={onTransmitPress}
             aria-label="TRANSMIT DATA"
-            title={lang === 'zh' ? '蓝牙 / LIFENET 数据传输' : 'Transmit Data (Bluetooth)'}
+            title={lang === 'zh' ? '蓝牙 / Wi-Fi 数据传输' : 'Transmit Data (BT / Wi-Fi)'}
           />
           <button
             type="button"
-            className="hw-btn pill"
-            style={{ left: '18.3%', top: '57.8%', width: '17.4%', height: '13.9%' }}
+            className="hw-btn round"
+            style={{ left: '11.4%', top: '50.8%', width: '14.5%', height: '25.4%' }}
             onClick={onAdjustPress}
             aria-label="1 ADJUST"
             title={lang === 'zh' ? '1. ADJUST 调整吸盘位置' : '1. ADJUST suction cup position'}
           />
           <button
             type="button"
-            className="hw-btn pill"
-            style={{ left: '41.2%', top: '57.8%', width: '17.4%', height: '13.9%' }}
+            className="hw-btn round"
+            style={{ left: '37.8%', top: '51.5%', width: '13.4%', height: '24.0%' }}
             onClick={onPausePress}
             aria-label="2 PAUSE"
             title={lang === 'zh' ? '2. PAUSE 暂停 / 锁定起始位置' : '2. PAUSE / Lock start position'}
           />
           <button
             type="button"
-            className="hw-btn pill"
-            style={{ left: '64.1%', top: '52.8%', width: '17.3%', height: '10.2%' }}
-            onClick={onActive302Press}
-            aria-label="3 ACTIVE 30:2"
-            title={lang === 'zh' ? '3. ACTIVE 30:2 间断按压模式' : '3. ACTIVE 30:2 compressions'}
+            className="hw-btn round"
+            style={{ left: '69.4%', top: '38.4%', width: '13.5%', height: '23.8%' }}
+            onClick={onActiveContPress}
+            aria-label="3 ACTIVE Continuous"
+            title={lang === 'zh' ? '3. ACTIVE 连续按压模式 (▶)' : '3. ACTIVE Continuous compressions'}
           />
           <button
             type="button"
-            className="hw-btn pill"
-            style={{ left: '64.1%', top: '67.1%', width: '17.3%', height: '10.2%' }}
-            onClick={onActiveContPress}
-            aria-label="3 ACTIVE Continuous"
-            title={lang === 'zh' ? '3. ACTIVE 连续按压模式' : '3. ACTIVE Continuous compressions'}
+            className="hw-btn round"
+            style={{ left: '69.4%', top: '64.6%', width: '13.5%', height: '23.8%' }}
+            onClick={onActive302Press}
+            aria-label="3 ACTIVE 30:2"
+            title={lang === 'zh' ? '3. ACTIVE 30:2 间断按压模式 (▶ 30:2)' : '3. ACTIVE 30:2 compressions'}
           />
         </div>
       </div>

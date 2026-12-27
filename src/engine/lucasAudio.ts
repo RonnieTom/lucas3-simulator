@@ -88,18 +88,39 @@ class LucasAudioEngine {
     }
   }
 
-  /** Authentic recorded LUCAS control panel beep.wav */
-  public async playBeep(gainVal = 0.72, rate = 1.0) {
+  /**
+   * Authentic recorded LUCAS beep.wav — warmed & level-matched!
+   * Raw beep.wav peaks at 2350 Hz with 3.5x higher RMS than run.wav, which sounds piercing raw.
+   * Passing through a 1550 Hz medical-housing low-pass filter, gentle pitch softening (0.76x),
+   * and level-matched gain makes it sound like a real enclosed Stryker membrane piezo beep.
+   */
+  public async playBeep(gainVal = 0.24, rate = 0.78) {
     const ctx = this.unlock();
     if (!ctx || !this.masterGain || this.muted) return;
     const buf = this.beepBuf ?? (await this.loadBeep());
     if (!buf) return;
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = rate;
+    // Clamp playbackRate safely <= 0.90 so 2350 Hz fundamental NEVER climbs into harsh 2.6-3 kHz band
+    src.playbackRate.value = Math.min(0.9, Math.max(0.62, rate));
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1550;
+    lp.Q.value = 0.7;
+
+    const notch = ctx.createBiquadFilter();
+    notch.type = 'peaking';
+    notch.frequency.value = 2350;
+    notch.Q.value = 1.4;
+    notch.gain.value = -9;
+
     const g = ctx.createGain();
     g.gain.value = gainVal;
-    src.connect(g);
+
+    src.connect(lp);
+    lp.connect(notch);
+    notch.connect(g);
     g.connect(this.masterGain);
     src.start(0);
   }
@@ -122,7 +143,7 @@ class LucasAudioEngine {
     const g = ctx.createGain();
     const now = ctx.currentTime;
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.75, now + 0.08);
+    g.gain.linearRampToValueAtTime(0.88, now + 0.08);
     src.connect(g);
     g.connect(this.masterGain);
     src.start(now, this.runLoopPoints?.start ?? 0);
@@ -153,30 +174,34 @@ class LucasAudioEngine {
     }, 75);
   }
 
-  /** Self-test completion rising double chime */
+  /** Self-test completion warm double chime */
   public playSelfTestReady() {
-    void this.playBeep(0.72, 1.0);
-    window.setTimeout(() => void this.playBeep(0.75, 1.18), 160);
+    void this.playBeep(0.24, 0.74);
+    window.setTimeout(() => void this.playBeep(0.26, 0.84), 170);
   }
 
   /**
-   * Stryker LUCAS 3 v3.1 pre-ventilation warning alert on compressions 28, 29, 30
-   * (distinct crisp tone warning operator that a 3-second ventilation pause is imminent)
+   * Stryker LUCAS 3 v3.1 pre-ventilation alert on compressions 28, 29, 30
+   * Softened to warm medical mid-band (960 / 1160 Hz pure sine) — clear without piercing!
    */
   public playPreVentAlert(isFinalBeat30: boolean) {
     const ctx = this.unlock();
     if (!ctx || !this.masterGain || this.muted) return;
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1400;
     const g = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(isFinalBeat30 ? 2280 : 1820, now);
-    const dur = isFinalBeat30 ? 0.16 : 0.095;
+    osc.frequency.setValueAtTime(isFinalBeat30 ? 1160 : 960, now);
+    const dur = isFinalBeat30 ? 0.15 : 0.09;
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.28, now + 0.008);
-    g.gain.setValueAtTime(0.28, now + dur - 0.025);
+    g.gain.linearRampToValueAtTime(0.11, now + 0.012);
+    g.gain.setValueAtTime(0.11, now + dur - 0.025);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-    osc.connect(g);
+    osc.connect(lp);
+    lp.connect(g);
     g.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + dur + 0.01);
@@ -190,9 +215,9 @@ class LucasAudioEngine {
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(1480, now);
+    osc.frequency.setValueAtTime(860, now);
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.18, now + 0.008);
+    g.gain.linearRampToValueAtTime(0.075, now + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
     osc.connect(g);
     g.connect(this.masterGain);
@@ -200,23 +225,23 @@ class LucasAudioEngine {
     osc.stop(now + 0.12);
   }
 
-  /** Low-battery or fault warning burst (silenced for 60s by MUTE button) */
+  /** Low-battery or fault warning burst (warm 740 Hz sine — zero harsh buzz!) */
   public playWarningAlarm() {
     const ctx = this.unlock();
     if (!ctx || !this.masterGain || this.muted) return;
     const now = ctx.currentTime;
-    [0, 0.16, 0.32].forEach((offset) => {
+    [0, 0.18, 0.36].forEach((offset) => {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1320, now + offset);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(740, now + offset);
       g.gain.setValueAtTime(0.0001, now + offset);
-      g.gain.linearRampToValueAtTime(0.24, now + offset + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.11);
+      g.gain.linearRampToValueAtTime(0.11, now + offset + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.12);
       osc.connect(g);
       g.connect(this.masterGain!);
       osc.start(now + offset);
-      osc.stop(now + offset + 0.12);
+      osc.stop(now + offset + 0.13);
     });
   }
 

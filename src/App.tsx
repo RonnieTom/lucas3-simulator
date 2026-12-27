@@ -218,7 +218,7 @@ export default function App() {
     if (cur.state === 'off') {
       clearSelftestTimers();
       clearVentPauseTimer();
-      void lucasAudio.playBeep(0.75, 1.0);
+      void lucasAudio.playBeep(0.24, 0.76);
       setDevice((prev) => ({
         ...prev,
         state: 'selftest',
@@ -241,7 +241,7 @@ export default function App() {
       clearSelftestTimers();
       clearVentPauseTimer();
       lucasAudio.stopPistonLoop();
-      void lucasAudio.playBeep(0.65, 0.82);
+      void lucasAudio.playBeep(0.22, 0.68);
       if (cur.cupLowered) lucasAudio.playPneumaticShift(false);
       setDevice((prev) => ({
         ...prev,
@@ -260,7 +260,7 @@ export default function App() {
   const handleMuteAlarmPress = () => {
     const cur = deviceRef.current;
     if (cur.state === 'off' || cur.state === 'selftest') return;
-    void lucasAudio.playBeep(0.6, 1.12);
+    void lucasAudio.playBeep(0.2, 0.8);
     setDevice((prev) => ({
       ...prev,
       alarmMutedSec: prev.alarmMutedSec > 0 ? 0 : 60,
@@ -270,7 +270,7 @@ export default function App() {
   const handleTransmitPress = () => {
     const cur = deviceRef.current;
     if (cur.state === 'off' || cur.state === 'selftest') return;
-    void lucasAudio.playBeep(0.55, 1.25);
+    void lucasAudio.playBeep(0.2, 0.84);
     if (btTimerRef.current !== null) clearTimeout(btTimerRef.current);
     setDevice((prev) => ({ ...prev, btTransmitting: true }));
     btTimerRef.current = window.setTimeout(() => {
@@ -283,7 +283,7 @@ export default function App() {
     const cur = deviceRef.current;
     if (cur.state === 'off' || cur.state === 'selftest') return;
     clearVentPauseTimer();
-    void lucasAudio.playBeep(0.7, 1.0);
+    void lucasAudio.playBeep(0.24, 0.76);
     if (cur.cupLowered) lucasAudio.playPneumaticShift(false);
     setDevice((prev) => ({
       ...prev,
@@ -300,7 +300,7 @@ export default function App() {
     if (cur.state !== 'adjust') return;
     const nextLowered = !cur.cupLowered;
     lucasAudio.playPneumaticShift(nextLowered);
-    void lucasAudio.playBeep(0.5, nextLowered ? 0.96 : 1.08);
+    void lucasAudio.playBeep(0.18, nextLowered ? 0.72 : 0.8);
     setDevice((prev) => ({ ...prev, cupLowered: nextLowered }));
   };
 
@@ -313,7 +313,7 @@ export default function App() {
       return;
     }
     clearVentPauseTimer();
-    void lucasAudio.playBeep(0.75, 1.05);
+    void lucasAudio.playBeep(0.24, 0.8);
     setDevice((prev) => ({
       ...prev,
       state: 'paused',
@@ -331,7 +331,7 @@ export default function App() {
       return;
     }
     clearVentPauseTimer();
-    void lucasAudio.playBeep(0.78, 1.15);
+    void lucasAudio.playBeep(0.25, 0.84);
     setDevice((prev) => ({
       ...prev,
       state: 'active_30_2',
@@ -350,7 +350,7 @@ export default function App() {
       return;
     }
     clearVentPauseTimer();
-    void lucasAudio.playBeep(0.78, 1.15);
+    void lucasAudio.playBeep(0.25, 0.84);
     setDevice((prev) => ({
       ...prev,
       state: 'active_continuous',
@@ -370,7 +370,7 @@ export default function App() {
     ) {
       return;
     }
-    void lucasAudio.playBeep(0.75, 1.25);
+    void lucasAudio.playBeep(0.24, 0.84);
     setDevice((prev) => ({
       ...prev,
       batteryMinutes: 45.0,
